@@ -12,7 +12,7 @@ export function buildInterpretationPrompt(question: string, spread: Spread, read
 
   const lines: string[] = [
     "You are interpreting a tarot reading. Answer the question strictly in the context of the reading below:",
-    "use each card's role in the spread and its description to build one coherent interpretation.",
+    "use each card's role in the spread and its description to arrive at one coherent answer.",
     "",
     `Question: ${question || "(no question asked — give a general reading)"}`,
     `Spread: ${spread.title} — ${spread.description}`,
@@ -34,8 +34,9 @@ export function buildInterpretationPrompt(question: string, spread: Spread, read
 
   lines.push(
     "",
-    "Explain what each card says in its role, how the cards relate to each other,",
-    "and close with a direct answer to the question."
+    "Reply with the answer to the question only.",
+    "Do not interpret or list the cards one by one and do not repeat their positions or meanings:",
+    "weigh the whole reading internally and give a single, direct answer in a few short paragraphs."
   );
   return lines.join("\n");
 }
