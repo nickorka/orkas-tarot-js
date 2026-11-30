@@ -47,6 +47,9 @@ export interface DeckInfo {
   back: string | null;
 }
 
+/** Preferred default artwork decks, in order (first one that exists wins). */
+const DEFAULT_DECKS = ["Fantasy", "Parchment"];
+
 /** A spread's in-progress state, parked while another spread is open. */
 export interface SavedSpread {
   reading: Reading;
@@ -172,11 +175,11 @@ export const useTarotStore = create<TarotState>()(
       decks: [],
       setDecks: (d) => {
         set({ decks: d });
-        // fallback selection when the saved deck disappeared
+        // default selection when none is saved or the saved deck disappeared
         const sel = get().selectedDeck;
         const names = d.map((x) => x.name);
         if (!sel || !names.includes(sel)) {
-          const fallback = names.includes("Parchment") ? "Parchment" : names[0] ?? null;
+          const fallback = DEFAULT_DECKS.find((n) => names.includes(n)) ?? names[0] ?? null;
           set({ selectedDeck: fallback });
         }
       },

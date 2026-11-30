@@ -61,7 +61,7 @@ export function DeckBrowserView() {
           <button
             key={c.cardId}
             type="button"
-            className="mx-auto transition-transform duration-200 hover:-translate-y-1 hover:drop-shadow-[0_6px_14px_rgba(122,46,34,0.35)]"
+            className="mx-auto transition-transform duration-200 hover:-translate-y-1 hover:drop-shadow-[0_6px_14px_rgba(230,195,92,0.35)]"
             aria-label={t("card.view", { name: localCard(c).name })}
             onClick={() => setModalCard(c)}
           >

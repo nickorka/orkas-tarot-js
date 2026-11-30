@@ -9,6 +9,7 @@ import ReactMarkdown from "react-markdown";
 import { Spread } from "@/lib/tarot/spreads";
 import { Reading } from "@/lib/tarot/types";
 import { buildInterpretationPrompt } from "@/lib/tarot/interpretation-prompt";
+import { brToMarkdown } from "@/lib/tarot/text";
 import { useTarotStore } from "@/lib/tarot/store";
 import { translateTexts, useLocalSpread, useT } from "@/lib/i18n/use-i18n";
 import { SOURCE_LANGUAGE } from "@/lib/i18n/en";
@@ -118,7 +119,7 @@ export function InterpretationButton({
         {t("interp.button")}
       </button>
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="sm:max-w-2xl max-h-[85vh] overflow-y-auto bg-[#f8f1de] border-[#d8c69a]">
+        <DialogContent className="t-dialog sm:max-w-2xl w-[calc(100vw-1.5rem)] max-h-[85vh] overflow-y-auto p-4 sm:p-6">
           <DialogHeader>
             <DialogTitle style={{ fontFamily: "'Cinzel', Georgia, serif", color: "var(--burgundy-deep)" }}>
               {t("interp.title", { spread: local.title })}
@@ -128,9 +129,9 @@ export function InterpretationButton({
 
           {state.status === "loading" ? (
             <div className="flex flex-col items-center gap-4 py-8" role="status" aria-live="polite">
-              <div className="h-12 w-12 rounded-full border-4 border-[#d8c69a] border-t-[color:var(--burgundy-deep)] animate-spin" />
+              <div className="h-12 w-12 rounded-full border-4 border-[color:var(--navy-light)] border-t-[color:var(--gold)] animate-spin" />
               <p className="italic text-[color:var(--ink-soft)]">{state.message}</p>
-              <div className="w-full max-w-sm h-1.5 overflow-hidden rounded-full bg-[#e6d7b2]">
+              <div className="w-full max-w-sm h-1.5 overflow-hidden rounded-full bg-[color:var(--navy-light)]">
                 <div className="h-full w-1/3 rounded-full bg-[color:var(--bronze)] animate-[t-indeterminate_1.4s_ease-in-out_infinite]" />
               </div>
             </div>
@@ -148,7 +149,7 @@ export function InterpretationButton({
           {state.status === "done" ? (
             <div className="t-summary">
               {state.note ? <p className="italic text-[color:var(--ink-faint)] text-[0.85rem]">{state.note}</p> : null}
-              <ReactMarkdown>{state.text}</ReactMarkdown>
+              <ReactMarkdown>{brToMarkdown(state.text)}</ReactMarkdown>
             </div>
           ) : null}
         </DialogContent>

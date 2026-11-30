@@ -77,14 +77,19 @@ export function useLanguageLoader(): void {
 
   useEffect(() => {
     if (language === SOURCE_LANGUAGE || bundle?.lang === language) return;
-    const controller = new AbortController();
-    fetch(`/api/i18n?lang=${encodeURIComponent(language)}`, { signal: controller.signal })
+    // Ignore a bundle that arrives after the language changed again.
+    let stale = false;
+    fetch(`/api/i18n?lang=${encodeURIComponent(language)}`)
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`i18n ${r.status}`))))
-      .then((b: LanguageBundle) => useTarotStore.getState().setBundle(language, b))
+      .then((b: LanguageBundle) => {
+        if (!stale) useTarotStore.getState().setBundle(language, b);
+      })
       .catch((err) => {
-        if (!controller.signal.aborted) console.error("Loading translations failed:", err);
+        if (!stale) console.error("Loading translations failed:", err);
       });
-    return () => controller.abort();
+    return () => {
+      stale = true;
+    };
   }, [language, bundle?.lang]);
 }
 

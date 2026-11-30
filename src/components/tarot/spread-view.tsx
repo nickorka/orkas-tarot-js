@@ -69,11 +69,13 @@ export function SpreadView({ readingType }: { readingType: CardReadingType }) {
 
       {shownReading && dealt ? (
         <div>
-          <SpreadBoard spread={local} spreadCards={shownReading.spreadCards} seqReveal={seqReveal} />
+          <div className="spread-scroll">
+            <SpreadBoard spread={local} spreadCards={shownReading.spreadCards} seqReveal={seqReveal} />
+          </div>
           {shownReading.spreadCards.length >= spread.cardCount ? (
             <div>
               <div className="t-ornament">· · ✦ · ·</div>
-              <div className="flex justify-center gap-4">
+              <div className="flex flex-wrap justify-center gap-3 sm:gap-4">
                 <button type="button" className="t-btn" onClick={() => useTarotStore.getState().reshuffleRedeal()}>
                   {t("spread.reshuffleRedeal")}
                 </button>
@@ -82,7 +84,15 @@ export function SpreadView({ readingType }: { readingType: CardReadingType }) {
                 </button>
               </div>
               {shownReading.spreadCards.every((c) => c.flipped) ? (
-                <SummaryPanel reading={shownReading} spread={spread} />
+                <>
+                  <SummaryPanel reading={shownReading} spread={spread} />
+                  {/* Same Interpretation button as next to the question, at the end of the reading */}
+                  {question ? (
+                    <div className="flex justify-center mt-5">
+                      <InterpretationButton question={question} spread={spread} reading={shownReading} />
+                    </div>
+                  ) : null}
+                </>
               ) : null}
             </div>
           ) : null}

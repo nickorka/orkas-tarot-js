@@ -165,7 +165,7 @@ export function SidebarContent() {
           type="checkbox"
           checked={debugLayout}
           onChange={(e) => setDebugLayout(e.target.checked)}
-          className="accent-[#7a2e22] w-4 h-4"
+          className="accent-[#e6c35c] w-4 h-4"
         />
         {t("sidebar.debugLayout")}
       </label>

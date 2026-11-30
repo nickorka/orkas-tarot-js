@@ -32,7 +32,7 @@ export function CardDetailModal(props: CardModalState & { open: boolean; onOpenC
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="t-app bg-[linear-gradient(170deg,#fdf8ea_0%,#f6ecd0_70%,#efe0bc_100%)] border-[#c9b584] rounded-[14px] max-h-[85vh] overflow-y-auto max-w-lg">
+      <DialogContent className="t-app t-dialog rounded-[14px] max-h-[85vh] overflow-y-auto max-w-lg w-[calc(100vw-1.5rem)] p-4 sm:p-6">
         <DialogHeader>
           <DialogTitle className="sr-only">{t("card.detail")}</DialogTitle>
           <DialogDescription className="sr-only">

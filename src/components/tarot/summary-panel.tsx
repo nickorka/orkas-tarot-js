@@ -16,6 +16,7 @@ import { buildSummary } from "@/lib/tarot/summary";
 import { useTarotStore } from "@/lib/tarot/store";
 import { translateTexts, useLocalSpread, useT } from "@/lib/i18n/use-i18n";
 import { SOURCE_LANGUAGE } from "@/lib/i18n/en";
+import { brToNewline } from "@/lib/tarot/text";
 
 export function SummaryPanel({ reading, spread }: { reading: Reading; spread: Spread }) {
   const t = useT();
@@ -41,18 +42,22 @@ export function SummaryPanel({ reading, spread }: { reading: Reading; spread: Sp
 
   useEffect(() => {
     if (!needsTranslation || translated || failed) return;
-    const controller = new AbortController();
-    translateTexts(JSON.parse(sourceKey), lang, controller.signal)
-      .then((texts) =>
-        useTarotStore.getState().setSummaryTranslation(spread.readingType, lang, { source: sourceKey, texts })
-      )
+    // Ignore a result that arrives after the language or reading changed
+    // (no fetch abort: an aborted request surfaced as an unhandled rejection).
+    let stale = false;
+    translateTexts(JSON.parse(sourceKey), lang)
+      .then((texts) => {
+        if (!stale) useTarotStore.getState().setSummaryTranslation(spread.readingType, lang, { source: sourceKey, texts });
+      })
       .catch(() => {
-        if (!controller.signal.aborted) setFailedKey(`${lang}|${sourceKey}`);
+        if (!stale) setFailedKey(`${lang}|${sourceKey}`);
       });
-    return () => controller.abort();
+    return () => {
+      stale = true;
+    };
   }, [needsTranslation, translated, failed, sourceKey, lang, spread.readingType]);
 
-  const texts = translated ?? source;
+  const texts = (translated ?? source).map(brToNewline);
   let i = 0;
   const castLine = texts[i++];
   const positions = summary.positions.map(() => ({ heading: texts[i++], meta: texts[i++], body: texts[i++] }));
@@ -75,7 +80,7 @@ export function SummaryPanel({ reading, spread }: { reading: Reading; spread: Sp
           <span className="text-[color:var(--bronze)]">{open ? "▾" : "▸"}</span>
         </button>
         {open ? (
-          <div className="t-summary px-5 pb-5 border-t border-[#e6d7b2]">
+          <div className="t-summary px-4 sm:px-5 pb-5 border-t border-[color:var(--border)]">
             {needsTranslation && !translated ? (
               <p className="italic text-[color:var(--ink-faint)] text-[0.85rem] mt-2" role="status">
                 {failed ? t("app.translationFailed") : t("app.translating")}

@@ -49,7 +49,7 @@ export function TarotApp({ decks }: { decks: DeckInfo[] }) {
   return (
     <div className={`t-app min-h-screen${debugLayout ? " t-debug" : ""}`}>
       {/* mobile top bar */}
-      <header className="lg:hidden sticky top-0 z-30 flex items-center justify-between px-4 py-2.5 bg-[rgba(248,241,222,0.92)] backdrop-blur border-b border-[#d8c69a]">
+      <header className="t-topbar lg:hidden sticky top-0 z-30 flex items-center justify-between px-4 pb-2.5 backdrop-blur">
         <button
           type="button"
           className="t-btn px-3 py-1.5"

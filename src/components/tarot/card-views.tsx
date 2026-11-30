@@ -48,6 +48,14 @@ export const SUIT_COLORS: Record<string, string> = {
   Pentacles: "#a87b2e",
 };
 
+/**
+ * Card size variables. Spread-size cards take --cw/--ch from the CSS
+ * (`.card-btn.size-spread`), so the mobile breakpoints can shrink them.
+ */
+function sizeVars(size: string, dims: { cw: number; ch: number }): Record<string, string> {
+  return size === "spread" ? {} : { "--cw": `${dims.cw}px`, "--ch": `${dims.ch}px` };
+}
+
 /** Mock parchment plate — port of the CSS face fallback in card_view.py. */
 export function CardFacePlate({ card: sourceCard, size }: { card: Card; size: "spread" | "detail" | "mini" }) {
   const deckName = useTarotStore((s) => s.selectedDeck);
@@ -61,7 +69,7 @@ export function CardFacePlate({ card: sourceCard, size }: { card: Card; size: "s
   return (
     <div
       className={`card-face ${style !== "parchment" ? `face-${style}` : ""}`}
-      style={{ "--cw": `${dims.cw}px`, "--ch": `${dims.ch}px`, "--suit": suitColor } as React.CSSProperties}
+      style={{ ...sizeVars(size, dims), "--suit": suitColor } as React.CSSProperties}
     >
       <div className="face-numeral">{card.rank}</div>
       <div className="face-emblem">{emblem}</div>
@@ -96,7 +104,7 @@ export function CardBack({ size, deckBackUrl }: { size: "spread" | "detail" | "m
   return (
     <div
       className={`card-back ${style !== "parchment" ? `face-${style}` : ""}`}
-      style={{ "--cw": `${dims.cw}px`, "--ch": `${dims.ch}px` } as React.CSSProperties}
+      style={sizeVars(size, dims) as React.CSSProperties}
     >
       <span className="back-corner tl">✧</span>
       <span className="back-corner br">✧</span>

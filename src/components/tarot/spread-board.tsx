@@ -37,7 +37,7 @@ function Slot({ sc, index, posName, rotateDeg = 0, seqReveal }: SlotProps) {
   if (!sc) {
     // Empty position placeholder
     return (
-      <div className="card-slot" style={{ width: CARD_W, margin: "0 auto" }}>
+      <div className="card-slot">
         <div className="card-slot-empty">{index + 1}</div>
         <div className="pos-label">{posName}</div>
       </div>
@@ -64,7 +64,7 @@ function Slot({ sc, index, posName, rotateDeg = 0, seqReveal }: SlotProps) {
   }
 
   return (
-    <div className="card-slot" style={{ width: CARD_W, margin: "0 auto" }}>
+    <div className="card-slot">
       <span className="pos-badge">{index + 1}</span>
       <button
         type="button"

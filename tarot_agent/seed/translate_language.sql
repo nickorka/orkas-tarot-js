@@ -8,8 +8,8 @@
 USE WAREHOUSE TAROT_WH;
 USE SCHEMA TAROT.APP;
 
-SET LANG        = 'zh';
-SET LANG_NAME   = 'Chinese';
+SET LANG        = 'ro';
+SET LANG_NAME   = 'Romanian';
 -- Language name in the language itself, first letter capitalized for the picker.
 SET LANG_NATIVE = (
     SELECT UPPER(LEFT(t, 1)) || SUBSTR(t, 2)
