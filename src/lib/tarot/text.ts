@@ -1,5 +1,5 @@
 /**
- * Clean-up for text produced by the agent / AI_TRANSLATE before display.
+ * Clean-up for text produced by the agent / translation model before display.
  *
  * Both sometimes emit HTML line breaks (`<br>`, `<BR/>`, `&lt;br&gt;`).
  * Raw HTML is not rendered (that would let model output inject markup),

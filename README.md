@@ -9,7 +9,7 @@ Orka's Tarot — a web tarot reader built with Next.js 16, React 19, Tailwind 4 
 - **Per-spread memory:** each spread keeps its own reading and interpretation while you move between spreads, until you clear or reshuffle it or change the question.
 - **Full reading summary** once all cards are revealed.
 - **Interpretation:** after a reading is complete, the **Interpretation** button (next to the question and below the summary) asks a Snowflake Cortex Agent to interpret the reading — each card's role in the spread and its description — with a progress indicator while it waits.
-- **Languages:** interface texts and card definitions come from Snowflake tables per language; the reading summary and the interpretation are created in English and translated with Snowflake `AI_TRANSLATE`. English needs no translation.
+- **Languages:** interface texts and card definitions come from Snowflake tables per language; the reading summary and the interpretation are created in English and translated with Snowflake `AI_COMPLETE`, which also checks the grammar of the selected language. English needs no translation.
 - **Deck browser** and selectable card artwork decks (default: *Fantasy*).
 - **Mobile-friendly:** deep-blue / gold theme, larger reading text and tap targets on phones, wide spreads scroll sideways.
 
@@ -37,6 +37,7 @@ Without a reachable Snowflake account the app still works in English, but the In
 | `PRIVATE_KEY` | PKCS#8 PEM private key on one line, newlines written as `\n` |
 | `PRIVATE_KEY_PASSPHRASE` | Optional, for an encrypted key |
 | `SNOWFLAKE_WAREHOUSE` | Optional, defaults to `TAROT_WH` |
+| `TRANSLATE_MODEL` | Optional, Cortex model used to translate readings, defaults to `glm-5.3` |
 | `DEV_ALLOWED_ORIGINS` | Optional, extra comma-separated hosts allowed to open the dev server |
 
 The key is used only on the server. Never commit `.env` with a real key.
