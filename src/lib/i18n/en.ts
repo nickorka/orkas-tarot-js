@@ -126,7 +126,7 @@ const STATIC: Record<string, string> = {
   "deck.none": "none",
 
   // ------------------------------------------------------------ summary
-  "summary.title": "Full Reading Interpretation",
+  "summary.title": "Reading of Cards",
   "summary.reading": "The {spread} Reading",
   "summary.youAsked": "You asked:",
   "summary.positions": "The cards, position by position",

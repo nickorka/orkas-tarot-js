@@ -11,7 +11,7 @@ import { Reading } from "@/lib/tarot/types";
 import { buildInterpretationPrompt } from "@/lib/tarot/interpretation-prompt";
 import { brToMarkdown } from "@/lib/tarot/text";
 import { useTarotStore } from "@/lib/tarot/store";
-import { translateTexts, useLocalSpread, useT } from "@/lib/i18n/use-i18n";
+import { useLocalSpread, useT } from "@/lib/i18n/use-i18n";
 import { SOURCE_LANGUAGE } from "@/lib/i18n/en";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
@@ -42,8 +42,8 @@ export function InterpretationButton({
     reading.spreadCards.length >= spread.cardCount &&
     reading.spreadCards.every((sc) => sc.flipped);
 
-  // The agent always answers in English; other languages are translated
-  // afterwards and cached alongside the English text.
+  // The agent answers directly in the selected language; each language is
+  // cached separately (English in `en`, others in `tr[lang]`).
   const run = async () => {
     if (!hasReading || !reading) return;
     const store = useTarotStore.getState();
@@ -53,43 +53,36 @@ export function InterpretationButton({
     abortRef.current = controller;
 
     try {
-      let english = store.interpretations[spread.readingType]?.en;
-      if (!english) {
-        setState({ status: "loading", message: t("interp.loading") });
-        const res = await fetch("/api/interpretation", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ prompt: buildInterpretationPrompt(question, spread, reading) }),
-          signal: controller.signal,
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error ?? `Request failed (${res.status})`);
-        if (!data.interpretation) {
-          setState({ status: "done", text: t("interp.empty") });
-          return;
-        }
-        english = data.interpretation as string;
-        useTarotStore.getState().setInterpretation(spread.readingType, english);
-      }
-
-      if (lang === SOURCE_LANGUAGE) {
-        setState({ status: "done", text: english });
-        return;
-      }
-      const cached = useTarotStore.getState().interpretations[spread.readingType]?.tr[lang];
+      const entry = store.interpretations[spread.readingType];
+      const cached = lang === SOURCE_LANGUAGE ? entry?.en : entry?.tr[lang];
       if (cached) {
         setState({ status: "done", text: cached });
         return;
       }
-      setState({ status: "loading", message: t("app.translating") });
-      try {
-        const [translated] = await translateTexts([english], lang, controller.signal);
-        useTarotStore.getState().setInterpretationTranslation(spread.readingType, lang, translated);
-        setState({ status: "done", text: translated });
-      } catch (err) {
-        if (controller.signal.aborted) return;
-        setState({ status: "done", text: english, note: t("app.translationFailed") });
+      setState({ status: "loading", message: t("interp.loading") });
+      const res = await fetch("/api/interpretation", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          prompt: buildInterpretationPrompt(
+            question,
+            spread,
+            reading,
+            store.languages.find((l) => l.code === lang)?.name ?? lang
+          ),
+        }),
+        signal: controller.signal,
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error ?? `Request failed (${res.status})`);
+      if (!data.interpretation) {
+        setState({ status: "done", text: t("interp.empty") });
+        return;
       }
+      const text = data.interpretation as string;
+      if (lang === SOURCE_LANGUAGE) useTarotStore.getState().setInterpretation(spread.readingType, text);
+      else useTarotStore.getState().setInterpretationTranslation(spread.readingType, lang, text);
+      setState({ status: "done", text });
     } catch (err) {
       if (controller.signal.aborted) return;
       setState({ status: "error", message: err instanceof Error ? err.message : String(err) });

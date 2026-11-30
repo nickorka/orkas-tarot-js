@@ -90,8 +90,8 @@ export function TarotApp({ decks }: { decks: DeckInfo[] }) {
       ) : null}
 
       {/* main area */}
-      <main className="lg:ml-[270px] flex flex-col min-h-screen">
-        <div className="flex-1 flex flex-col w-full max-w-[1240px] mx-auto px-4 sm:px-8 py-6">
+      <main className="lg:ml-[270px] flex flex-col min-h-screen min-w-0">
+        <div className="flex-1 flex flex-col w-full min-w-0 max-w-[1240px] mx-auto px-4 sm:px-8 py-6">
           {view === "home" ? <HomeView /> : null}
           {view === "one-card" ? <SpreadView readingType={CardReadingType.ONE_CARD} /> : null}
           {view === "three-card" ? <SpreadView readingType={CardReadingType.THREE_CARD} /> : null}

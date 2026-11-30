@@ -6,7 +6,13 @@
 import { Spread } from "./spreads";
 import { orientationReading, Reading } from "./types";
 
-export function buildInterpretationPrompt(question: string, spread: Spread, reading: Reading): string {
+/** `questionLanguage` is the English name of the selected UI language (the question's language). */
+export function buildInterpretationPrompt(
+  question: string,
+  spread: Spread,
+  reading: Reading,
+  questionLanguage = "English"
+): string {
   const cards = reading.spreadCards.filter((sc) => sc.flipped);
   if (cards.length === 0) throw new Error("Cannot build an interpretation prompt without a reading");
 
@@ -15,6 +21,7 @@ export function buildInterpretationPrompt(question: string, spread: Spread, read
     "use each card's role in the spread and its description to arrive at one coherent answer.",
     "",
     `Question: ${question || "(no question asked — give a general reading)"}`,
+    `Question language: ${questionLanguage}`,
     `Spread: ${spread.title} — ${spread.description}`,
     "",
   ];
@@ -36,7 +43,8 @@ export function buildInterpretationPrompt(question: string, spread: Spread, read
     "",
     "Reply with the answer to the question only.",
     "Do not interpret or list the cards one by one and do not repeat their positions or meanings:",
-    "weigh the whole reading internally and give a single, direct answer in a few short paragraphs."
+    "weigh the whole reading internally and give a single, direct answer in a few short paragraphs.",
+    `Always write the answer in ${questionLanguage}, with correct grammar and natural phrasing in that language.`
   );
   return lines.join("\n");
 }

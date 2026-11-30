@@ -204,7 +204,7 @@ SELECT column1 AS UI_ID, column2 AS CONTENT FROM VALUES
     ('summary.positions', 'The cards, position by position'),
     ('summary.reading', 'The {spread} Reading'),
     ('summary.shape', 'The shape of the reading'),
-    ('summary.title', 'Full Reading Interpretation'),
+    ('summary.title', 'Reading of Cards'),
     ('summary.youAsked', 'You asked:');
 
 -- Drop texts whose id no longer exists, and translations of texts whose
@@ -223,9 +223,11 @@ USING UI_TEXT_EN_SEED s ON t.UI_ID = s.UI_ID AND t.LANGUAGE_CODE = 'en'
 WHEN MATCHED AND t.CONTENT <> s.CONTENT THEN UPDATE SET CONTENT = s.CONTENT
 WHEN NOT MATCHED THEN INSERT (UI_ID, LANGUAGE_CODE, CONTENT) VALUES (s.UI_ID, 'en', s.CONTENT);
 
-MERGE INTO TAROT.APP.CARDS t
-USING (SELECT column1 AS CARD_ID, column2 AS NAME, column3 AS ARCANA, column4 AS RANK,
-              column5 AS KEYWORDS, column6 AS MEANING, column7 AS UPRIGHT, column8 AS REVERSED FROM VALUES
+-- English cards as of this generation; same rule as the UI texts: drop removed
+-- cards, and every translation of a card whose English changed in any field.
+CREATE OR REPLACE TEMPORARY TABLE CARDS_EN_SEED AS
+SELECT column1 AS CARD_ID, column2 AS NAME, column3 AS ARCANA, column4 AS RANK,
+       column5 AS KEYWORDS, column6 AS MEANING, column7 AS UPRIGHT, column8 AS REVERSED FROM VALUES
     (1, 'The Fool', 'Major Arcana', '0', 'Beginnings · Innocence · Spontaneity · Faith', 'A fresh start taken on pure faith, stepping into the unknown with an open heart.', 'The Fool heralds a genuine new beginning. Opportunities arrive without warning and the only requirement is the courage to say yes. Travel, leaps of faith and untried paths are favoured; the universe rewards your willingness to begin before every detail is certain.', 'Reversed, The Fool warns of recklessness rather than trust. A step is being taken without preparation, or an old fear of leaping keeps you frozen at the cliff''s edge. Consider which of the two applies, and either pause for planning or accept that no journey ever feels safe.'),
     (2, 'The Magician', 'Major Arcana', 'I', 'Manifestation · Willpower · Skill · Resourcefulness', 'The power to turn intention into reality through focused will and talent.', 'Every tool you need is already on the table. The Magician appears when a desire is ready to be shaped into something concrete through clear speech, decisive action and concentrated effort. Speak your intention aloud and begin; the energy of creation flows through you now.', 'The Magician reversed points to scattered energy, deception or unused talent. Someone may be manipulating a situation, or you are distracting yourself from the one action that matters. Realign your words with your truth before you commit.'),
     (3, 'The High Priestess', 'Major Arcana', 'II', 'Intuition · Mystery · Inner voice · Secrets', 'Deep intuitive knowledge that asks to be trusted rather than explained.', 'The answer you seek is not in any outer voice but in the quiet beneath it. The High Priestess counsels stillness, listening and patience; dreams, coincidences and gut feelings carry real information now. Not everything needs to be revealed to be known.', 'Reversed, she signals ignored intuition and secrets that corrode. You may be rationalising away what you already feel to be true, or withholding your inner knowledge from those who deserve it. Return to silence and let the inner voice re-establish itself.'),
@@ -303,8 +305,21 @@ USING (SELECT column1 AS CARD_ID, column2 AS NAME, column3 AS ARCANA, column4 AS
     (75, 'Page of Pentacles', 'Pentacles', 'Page', 'Study · Manifesting goals · Student''s coin', 'The eager student: practical learning and a tangible new goal.', 'A new course, certification, side-hustle or savings plan. The Page of Pentacles is humble, focused and delighted by small real progress. Begin the practical education; results follow repetition.', 'Distraction from study, unrealistic plans, or procrastination dressed as research. The coin rewards showing up. Shrink the goal until starting is easy.'),
     (76, 'Knight of Pentacles', 'Pentacles', 'Knight', 'Reliability · Methodical progress · Unhurried strength', 'The steady rider: slow, thorough, unstoppable progress.', 'Routine, patience and thoroughness win the long race. The Knight of Pentacles delivers — unfashionably perhaps, but completely. Trust the methodical pace; boredom is the price of reliability.', 'Stagnation or stubbornness: motion reduced to routine, or workaholic dullness missing life''s invitations. A little risk fertilizes the field.'),
     (77, 'Queen of Pentacles', 'Pentacles', 'Queen', 'Nurture · Practicality · Abundant home', 'The garden queen: practical nurturing that makes resources flourish.', 'The Queen of Pentacles feeds body and household alike — generous, grounded, superbly competent. Care expressed through tangible means: good food, sound finances, a welcoming home. Prosperity grows around her.', 'Self-neglect behind everyone else''s comfort, or money worries shadowing generosity. The garden needs the gardener fed. Include yourself in your own care.'),
-    (78, 'King of Pentacles', 'Pentacles', 'King', 'Prosperity · Stewardship · Mastery of the material', 'The vine-wrapped throne: wealth mastered and wisely stewarded.', 'Mastery of the material world: enterprise matured, resources grown, dependents secured. The King of Pentacles leads with proven competence and quiet generosity. Steward well; abundance is a responsibility.', 'Greed, rigidity or status worship: wealth hoarded while trust erodes. Prosperity divorced from purpose hollows out. Invest in what money cannot buy.')
-) s ON t.CARD_ID = s.CARD_ID AND t.LANGUAGE_CODE = 'en'
+    (78, 'King of Pentacles', 'Pentacles', 'King', 'Prosperity · Stewardship · Mastery of the material', 'The vine-wrapped throne: wealth mastered and wisely stewarded.', 'Mastery of the material world: enterprise matured, resources grown, dependents secured. The King of Pentacles leads with proven competence and quiet generosity. Steward well; abundance is a responsibility.', 'Greed, rigidity or status worship: wealth hoarded while trust erodes. Prosperity divorced from purpose hollows out. Invest in what money cannot buy.');
+
+DELETE FROM TAROT.APP.CARDS t
+WHERE NOT EXISTS (SELECT 1 FROM CARDS_EN_SEED s WHERE s.CARD_ID = t.CARD_ID);
+
+DELETE FROM TAROT.APP.CARDS t
+USING TAROT.APP.CARDS e, CARDS_EN_SEED s
+WHERE t.LANGUAGE_CODE <> 'en'
+  AND e.LANGUAGE_CODE = 'en' AND e.CARD_ID = t.CARD_ID
+  AND s.CARD_ID = t.CARD_ID
+  AND (s.NAME <> e.NAME OR s.ARCANA <> e.ARCANA OR s.RANK <> e.RANK OR s.KEYWORDS <> e.KEYWORDS
+       OR s.MEANING <> e.MEANING OR s.UPRIGHT <> e.UPRIGHT OR s.REVERSED <> e.REVERSED);
+
+MERGE INTO TAROT.APP.CARDS t
+USING CARDS_EN_SEED s ON t.CARD_ID = s.CARD_ID AND t.LANGUAGE_CODE = 'en'
 WHEN MATCHED THEN UPDATE SET NAME = s.NAME, ARCANA = s.ARCANA, RANK = s.RANK, KEYWORDS = s.KEYWORDS,
     MEANING = s.MEANING, UPRIGHT = s.UPRIGHT, REVERSED = s.REVERSED
 WHEN NOT MATCHED THEN INSERT (CARD_ID, LANGUAGE_CODE, NAME, ARCANA, RANK, KEYWORDS, MEANING, UPRIGHT, REVERSED)

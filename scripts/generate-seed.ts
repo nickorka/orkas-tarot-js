@@ -5,7 +5,9 @@
  *
  *   npx tsx scripts/generate-seed.ts
  *
- * Re-run after changing English texts; the MERGEs update existing rows.
+ * Re-run after changing English texts; the MERGEs update existing rows and
+ * the translations of changed / removed texts and cards are deleted, so
+ * translate_language.sql (missing rows only) re-translates them.
  */
 import { writeFileSync } from "fs";
 import { join } from "path";
@@ -62,11 +64,26 @@ USING UI_TEXT_EN_SEED s ON t.UI_ID = s.UI_ID AND t.LANGUAGE_CODE = 'en'
 WHEN MATCHED AND t.CONTENT <> s.CONTENT THEN UPDATE SET CONTENT = s.CONTENT
 WHEN NOT MATCHED THEN INSERT (UI_ID, LANGUAGE_CODE, CONTENT) VALUES (s.UI_ID, 'en', s.CONTENT);
 
+-- English cards as of this generation; same rule as the UI texts: drop removed
+-- cards, and every translation of a card whose English changed in any field.
+CREATE OR REPLACE TEMPORARY TABLE CARDS_EN_SEED AS
+SELECT column1 AS CARD_ID, column2 AS NAME, column3 AS ARCANA, column4 AS RANK,
+       column5 AS KEYWORDS, column6 AS MEANING, column7 AS UPRIGHT, column8 AS REVERSED FROM VALUES
+${cardRows};
+
+DELETE FROM TAROT.APP.CARDS t
+WHERE NOT EXISTS (SELECT 1 FROM CARDS_EN_SEED s WHERE s.CARD_ID = t.CARD_ID);
+
+DELETE FROM TAROT.APP.CARDS t
+USING TAROT.APP.CARDS e, CARDS_EN_SEED s
+WHERE t.LANGUAGE_CODE <> 'en'
+  AND e.LANGUAGE_CODE = 'en' AND e.CARD_ID = t.CARD_ID
+  AND s.CARD_ID = t.CARD_ID
+  AND (s.NAME <> e.NAME OR s.ARCANA <> e.ARCANA OR s.RANK <> e.RANK OR s.KEYWORDS <> e.KEYWORDS
+       OR s.MEANING <> e.MEANING OR s.UPRIGHT <> e.UPRIGHT OR s.REVERSED <> e.REVERSED);
+
 MERGE INTO TAROT.APP.CARDS t
-USING (SELECT column1 AS CARD_ID, column2 AS NAME, column3 AS ARCANA, column4 AS RANK,
-              column5 AS KEYWORDS, column6 AS MEANING, column7 AS UPRIGHT, column8 AS REVERSED FROM VALUES
-${cardRows}
-) s ON t.CARD_ID = s.CARD_ID AND t.LANGUAGE_CODE = 'en'
+USING CARDS_EN_SEED s ON t.CARD_ID = s.CARD_ID AND t.LANGUAGE_CODE = 'en'
 WHEN MATCHED THEN UPDATE SET NAME = s.NAME, ARCANA = s.ARCANA, RANK = s.RANK, KEYWORDS = s.KEYWORDS,
     MEANING = s.MEANING, UPRIGHT = s.UPRIGHT, REVERSED = s.REVERSED
 WHEN NOT MATCHED THEN INSERT (CARD_ID, LANGUAGE_CODE, NAME, ARCANA, RANK, KEYWORDS, MEANING, UPRIGHT, REVERSED)

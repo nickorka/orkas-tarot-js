@@ -39,6 +39,7 @@ export function SummaryPanel({ reading, spread }: { reading: Reading; spread: Sp
   const needsTranslation = lang !== SOURCE_LANGUAGE;
   const translated = needsTranslation && cached?.source === sourceKey ? cached.texts : null;
   const failed = failedKey === `${lang}|${sourceKey}`;
+  const pending = needsTranslation && !translated && !failed;
 
   useEffect(() => {
     if (!needsTranslation || translated || failed) return;
@@ -81,11 +82,18 @@ export function SummaryPanel({ reading, spread }: { reading: Reading; spread: Sp
         </button>
         {open ? (
           <div className="t-summary px-4 sm:px-5 pb-5 border-t border-[color:var(--border)]">
-            {needsTranslation && !translated ? (
+            {pending ? (
+              <div className="flex justify-center py-6" role="status" aria-busy="true" aria-label={t("app.translating")}>
+                <div className="h-8 w-8 rounded-full border-4 border-[color:var(--navy-light)] border-t-[color:var(--gold)] animate-spin" />
+              </div>
+            ) : failed ? (
               <p className="italic text-[color:var(--ink-faint)] text-[0.85rem] mt-2" role="status">
-                {failed ? t("app.translationFailed") : t("app.translating")}
+                {t("app.translationFailed")}
               </p>
             ) : null}
+            {/* Hide the English text while its translation is loading; show it only as a fallback. */}
+            {pending ? null : (
+            <>
             <h3 className="text-lg mt-3">{t("summary.reading", { spread: local.title })}</h3>
             {summary.question ? (
               <p className="italic">
@@ -118,6 +126,8 @@ export function SummaryPanel({ reading, spread }: { reading: Reading; spread: Sp
                 closing
               )}
             </p>
+            </>
+            )}
           </div>
         ) : null}
       </div>
